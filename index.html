@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quiz — Guía HubSpot: Generación de prospectos por atracción</title>
+  <meta name="description" content="Cuestionario basado en la guía de HubSpot para generación de prospectos por atracción. Marca la opción correcta en cada pregunta." />
+  <style>
+    :root{
+      --bg: #0f172a;          /* slate-900 */
+      --card: #111827;        /* gray-900 */
+      --muted: #94a3b8;       /* slate-400 */
+      --text: #e5e7eb;        /* gray-200 */
+      --accent: #4f46e5;      /* indigo-600 */
+      --accent-2:#22c55e;     /* green-500 */
+      --accent-3:#ef4444;     /* red-500 */
+      --ring: rgba(79,70,229,.35);
+      --ok: #16a34a;
+      --warn:#ea580c;
+      --radius: 16px;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      background: radial-gradient(1200px 800px at 70% -10%, #1f2937 0%, var(--bg) 60%);
+      color: var(--text);
+      line-height:1.5;
+    }
+    .container{
+      max-width: 980px;
+      margin: 32px auto;
+      padding: 0 16px 64px;
+    }
+    header{
+      margin-bottom: 20px;
+      display:flex;
+      gap:16px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .badge{
+      background: linear-gradient(135deg, rgba(79,70,229,.15), rgba(34,197,94,.15));
+      border: 1px solid rgba(148,163,184,.25);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      letter-spacing:.3px;
+    }
+    h1{
+      font-size: clamp(22px, 3.5vw, 34px);
+      margin: 0;
+      font-weight: 800;
+      letter-spacing:.2px;
+    }
+    p.subtitle{
+      color: var(--muted);
+      margin-top: 6px;
+      margin-bottom: 0;
+      font-size: 14px;
+    }
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01));
+      border: 1px solid rgba(148,163,184,.18);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .quiz-head{
+      padding: 18px 18px 6px;
+      display:flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .progress{
+      width: 100%;
+      height: 8px;
+      background: rgba(148,163,184,.15);
+      border-radius: 8px;
+      overflow: hidden;
+      margin: 0 18px 18px;
+      outline: 1px solid rgba(148,163,184,.18);
+    }
+    .progress > span{
+      display:block;
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, var(--accent) 0%, #06b6d4 50%, #22c55e 100%);
+      transition: width .35s ease;
+    }
+
+    form{ margin:0; }
+    .q{
+      padding: 18px;
+      border-top: 1px solid rgba(148,163,184,.12);
+    }
+    .q:first-of-type{ border-top: 0; }
+    .q h2{
+      margin: 0 0 10px;
+      font-size: clamp(16px, 2.2vw, 18px);
+    }
+    .q small{
+      color: var(--muted);
+      font-weight: 600;
+      letter-spacing:.4px;
+      margin-right: 8px;
+    }
+
+    .options{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 680px){
+      .options{ grid-template-columns: 1fr 1fr; }
+    }
+
+    .opt{
+      position: relative;
+      border:1px solid rgba(148,163,184,.18);
+      background: rgba(2,6,23,.35);
+      border-radius: 12px;
+      padding: 12px 12px 12px 44px;
+      cursor: pointer;
+      transition: transform .08s ease, border-color .2s ease, background .2s ease;
+      outline: none;
+    }
+    .opt:hover{ transform: translateY(-1px); }
+    .opt:focus-within{ border-color: var(--accent); box-shadow: 0 0 0 4px var(--ring); }
+    .opt input{
+      position:absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+    .opt .bullet{
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      border: 2px solid rgba(148,163,184,.6);
+      display:grid; place-items: center;
+      transition: all .2s ease;
+      background: rgba(2,6,23,.65);
+    }
+    .opt input:checked ~ .bullet{
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px var(--ring) inset;
+    }
+    .opt .txt{ font-size: 15px; }
+
+    /* Estados evaluación */
+    .q.correct{ background: linear-gradient(180deg, rgba(22,163,74,.08), rgba(22,163,74,.04)); }
+    .q.incorrect{ background: linear-gradient(180deg, rgba(239,68,68,.08), rgba(239,68,68,.04)); }
+    .q .feedback{
+      margin-top: 10px;
+      font-size: 14px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      display: none;
+    }
+    .q.correct .feedback{
+      display:block;
+      background: rgba(22,163,74,.15);
+      border: 1px solid rgba(22,163,74,.35);
+      color: #d1fae5;
+    }
+    .q.incorrect .feedback{
+      display:block;
+      background: rgba(239,68,68,.15);
+      border: 1px solid rgba(239,68,68,.35);
+      color: #fee2e2;
+    }
+
+    .actions{
+      display:flex; gap: 10px; flex-wrap: wrap;
+      padding: 18px;
+      border-top: 1px solid rgba(148,163,184,.12);
+      background: rgba(255,255,255,.02);
+    }
+    button{
+      appearance:none;
+      border: 1px solid transparent;
+      background: var(--accent);
+      color: white;
+      font-weight: 700;
+      letter-spacing:.3px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform .08s ease, background .2s ease, box-shadow .2s ease;
+      box-shadow: 0 6px 16px rgba(79,70,229,.35);
+    }
+    button:hover{ transform: translateY(-1px); }
+    button.secondary{
+      background: transparent;
+      color: var(--text);
+      border-color: rgba(148,163,184,.35);
+      box-shadow: none;
+    }
+    button:disabled{
+      opacity:.6; cursor:not-allowed; transform:none;
+    }
+    .summary{
+      padding: 14px 18px 18px;
+      display:none;
+    }
+    .summary.show{ display:block; }
+    .summary .score{
+      font-size: 18px; font-weight: 800;
+      margin: 0 0 4px;
+    }
+    .summary .hint{
+      color: var(--muted); font-size:14px; margin:0;
+    }
+    .legend{
+      display:flex; gap: 10px; flex-wrap: wrap;
+      margin-top: 8px; font-size: 12px; color: var(--muted);
+    }
+    .legend span{
+      display:inline-flex; align-items:center; gap:6px;
+      padding: 4px 8px; border-radius: 999px; border:1px solid rgba(148,163,184,.25);
+      background: rgba(255,255,255,.02);
+    }
+    .dot{ width:8px; height:8px; border-radius: 999px; display:inline-block; }
+    .dot.ok{ background: var(--accent-2); }
+    .dot.bad{ background: var(--accent-3); }
+
+    .sr-only{
+      position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+      overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;
+    }
+    footer{
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 18px;
+      text-align:center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="badge">Cuestionario</span>
+      <h1>Guía HubSpot — Generación de prospectos por atracción</h1>
+      <p class="subtitle">Instrucciones: marca la opción correcta en cada pregunta. Solo hay una respuesta válida por pregunta.</p>
+    </header>
+
+    <div class="card" role="region" aria-labelledby="quiz-title">
+      <div class="quiz-head">
+        <div>
+          <div id="quiz-title" class="sr-only">Quiz sobre generación de prospectos por atracción</div>
+          <strong id="counter">0 / 20 respondidas</strong>
+        </div>
+        <div class="legend" aria-hidden="true">
+          <span><i class="dot ok"></i> Correcta</span>
+          <span><i class="dot bad"></i> Incorrecta</span>
+        </div>
+      </div>
+      <div class="progress" aria-hidden="true"><span id="bar"></span></div>
+
+      <form id="quiz" novalidate>
+        <!-- Las preguntas se generan desde JS para evitar errores de copia -->
+      </form>
+
+      <div class="actions">
+        <button id="submitBtn" type="button" disabled>Calcular resultados</button>
+        <button id="retryBtn" type="button" class="secondary">Reintentar</button>
+      </div>
+
+      <div id="summary" class="summary" aria-live="polite" aria-atomic="true"></div>
+    </div>
+
+    <footer>
+      Basado en el artículo de HubSpot: <em>Guía para la generación de prospectos por atracción</em>.
+    </footer>
+  </div>
+
+  <script>
+    // --- Modelo del cuestionario ---
+    // Letras válidas por pregunta (A-D). Fuente: mejores prácticas de inbound/HubSpot.
+    const correct = {
+      1:'B',  2:'A',  3:'B',  4:'B',  5:'B',
+      6:'C',  7:'B',  8:'B',  9:'B', 10:'B',
+     11:'A', 12:'B', 13:'A', 14:'B', 15:'B',
+     16:'B', 17:'A', 18:'B', 19:'B', 20:'B'
+    };
+
+    const questions = [
+      {
+        n:1, q:'¿Qué es un “lead”?',
+        opts:['A) Una persona que compra por primera vez',
+              'B) Una persona que muestra interés en tu producto o servicio',
+              'C) Un visitante anónimo del sitio',
+              'D) Un seguidor en redes sociales']
+      },
+      {
+        n:2, q:'¿Qué es un “lead calificado por marketing”?',
+        opts:['A) Un contacto que interactuó con marketing, pero aún no está listo para ventas',
+              'B) Un contacto con presupuesto aprobado',
+              'C) Un contacto que ya solicitó una cotización',
+              'D) Un cliente fiel']
+      },
+      {
+        n:3, q:'¿Qué es un “lead calificado por ventas”?',
+        opts:['A) Un suscriptor del boletín',
+              'B) Un contacto que expresa interés directo en hablar o comprar',
+              'C) Un visitante recurrente',
+              'D) Un seguidor en redes']
+      },
+      {
+        n:4, q:'¿Qué es un “lead calificado por producto”?',
+        opts:['A) Alguien que llegó por recomendación',
+              'B) Un usuario que probó tu producto y muestra interés en pagar',
+              'C) Un contacto de una feria',
+              'D) Un lector del blog']
+      },
+      {
+        n:5, q:'¿En qué etapa del marketing de atracción ocurre la generación de leads?',
+        opts:['A) Atraer',
+              'B) Convertir visitantes en contactos interesados',
+              'C) Cerrar ventas',
+              'D) Deleitar clientes']
+      },
+      {
+        n:6, q:'Orden correcto del proceso para captar un lead:',
+        opts:['A) Página de destino → Botón de llamada a la acción → Formulario → Visita',
+              'B) Botón de llamada a la acción → Visita → Formulario → Página de destino',
+              'C) Visita → Botón de llamada a la acción → Página de destino → Formulario',
+              'D) Visita → Página de destino → Botón de llamada a la acción → Formulario']
+      },
+      {
+        n:7, q:'¿Por qué no conviene comprar bases de datos de contactos?',
+        opts:['A) Solo porque es más caro',
+              'B) Porque aumenta el riesgo de ser marcado como spam y daña tu dominio',
+              'C) Porque no se pueden cargar en un sistema de contactos',
+              'D) Porque es ilegal en todo caso']
+      },
+      {
+        n:8, q:'¿Qué plataforma publicitaria suele rendir mejor para empresas que venden a otras empresas?',
+        opts:['A) Anuncios en Facebook',
+              'B) Anuncios en LinkedIn',
+              'C) Anuncios en TikTok',
+              'D) Radio local']
+      },
+      {
+        n:9, q:'¿Qué mejora más las conversiones en una página de destino?',
+        opts:['A) Muchos enlaces de navegación',
+              'B) Un solo botón claro y sin navegación',
+              'C) Formularios con más de 10 campos',
+              'D) Ocultar el botón al final']
+      },
+      {
+        n:10, q:'¿Cuántos campos son recomendables en un formulario para convertir mejor?',
+        opts:['A) 1-2',
+              'B) 3-5',
+              'C) 6-8',
+              'D) 9-12']
+      },
+      {
+        n:11, q:'¿Qué canal funciona bien para quienes ya conocen tu marca?',
+        opts:['A) Correo electrónico',
+              'B) Vallas publicitarias',
+              'C) Llamadas en frío',
+              'D) Prensa']
+      },
+      {
+        n:12, q:'¿Qué son los “botones de llamada a la acción inteligentes”?',
+        opts:['A) Botones que cambian solo de color',
+              'B) Botones que se personalizan según la etapa de la persona',
+              'C) Botones exclusivos de móvil',
+              'D) Botones que bloquean cookies']
+      },
+      {
+        n:13, q:'¿Qué técnica ayuda a priorizar a qué contactos llamar primero?',
+        opts:['A) Puntuar contactos según su comportamiento e interés',
+              'B) Contar los “me gusta”',
+              'C) Medir páginas vistas',
+              'D) Tiempo total en el sitio']
+      },
+      {
+        n:14, q:'¿Cómo usar el contenido para captar contactos?',
+        opts:['A) Esconder los botones',
+              'B) Incluir botones relevantes en artículos y recursos',
+              'C) Evitar banners y botones',
+              'D) Pedir registro antes de mostrar el título']
+      },
+      {
+        n:15, q:'En Twitter/X, ¿qué formato permite captar contactos sin salir de la plataforma?',
+        opts:['A) Espacios de audio',
+              'B) Tarjetas con formulario integrado',
+              'C) Historias efímeras',
+              'D) Listas']
+      },
+      {
+        n:16, q:'Para mejorar la calidad de contactos, marketing y ventas deben:',
+        opts:['A) Trabajar por separado',
+              'B) Alinear definiciones y procesos de traspaso',
+              'C) Compartir solo un informe anual',
+              'D) Evitar automatizar']
+      },
+      {
+        n:17, q:'En campañas de pago, ¿qué es clave para convertir?',
+        opts:['A) Que la página cumpla exactamente lo prometido en el anuncio',
+              'B) Reutilizar el mismo anuncio para todos',
+              'C) Enviar tráfico a la página de inicio',
+              'D) Formularios muy largos']
+      },
+      {
+        n:18, q:'¿Qué práctica de mejora continua recomiendan?',
+        opts:['A) No hacer cambios',
+              'B) Probar variantes de botones y páginas en un experimento controlado',
+              'C) Medir solo una vez al año',
+              'D) Cambiar todo cada semana sin medir']
+      },
+      {
+        n:19, q:'¿Qué recurso “premium” funciona bien en servicios profesionales?',
+        opts:['A) Memes',
+              'B) Calculadoras o diagnósticos interactivos',
+              'C) GIFs',
+              'D) Ventanas emergentes sin valor']
+      },
+      {
+        n:20, q:'En móviles, ¿qué mejora los envíos de formularios?',
+        opts:['A) Más campos de texto libre',
+              'B) 3-4 campos, autocompletado y validación en tiempo real',
+              'C) Botón al final de la página',
+              'D) Formularios en PDF']
+      }
+    ];
+
+    // --- Render ---
+    const form = document.getElementById('quiz');
+    const counter = document.getElementById('counter');
+    const bar = document.getElementById('bar');
+    const submitBtn = document.getElementById('submitBtn');
+    const retryBtn = document.getElementById('retryBtn');
+    const summary = document.getElementById('summary');
+
+    function letter(index){ return ['A','B','C','D'][index] }
+
+    function renderQuestion({n, q, opts}){
+      const qWrap = document.createElement('fieldset');
+      qWrap.className = 'q';
+      qWrap.id = `q${n}`;
+      qWrap.setAttribute('aria-labelledby', `q${n}-title`);
+      qWrap.innerHTML = `
+        <legend class="sr-only">Pregunta ${n}</legend>
+        <h2 id="q${n}-title"><small>#${n}.</small> ${q}</h2>
+        <div class="options" role="radiogroup" aria-label="Opciones pregunta ${n}">
+          ${opts.map((txt, i) => {
+            const L = letter(i);
+            const id = `q${n}_${L}`;
+            return `
+              <label class="opt" for="${id}">
+                <input type="radio" id="${id}" name="q${n}" value="${L}" aria-describedby="q${n}-title" />
+                <span class="bullet" aria-hidden="true"></span>
+                <span class="txt">${txt}</span>
+              </label>
+            `;
+          }).join('')}
+        </div>
+        <div class="feedback" id="fb${n}" role="status" aria-live="polite"></div>
+      `;
+      return qWrap;
+    }
+
+    function renderAll(){
+      form.innerHTML = '';
+      questions.forEach(q => form.appendChild(renderQuestion(q)));
+    }
+    renderAll();
+
+    // --- Estado ---
+    function answeredCount(){
+      return questions.reduce((acc, {n}) => {
+        const chosen = form.querySelector(`input[name="q${n}"]:checked`);
+        return acc + (chosen ? 1 : 0);
+      }, 0);
+    }
+    function updateProgress(){
+      const done = answeredCount();
+      counter.textContent = `${done} / ${questions.length} respondidas`;
+      const pct = Math.round(done / questions.length * 100);
+      bar.style.width = `${pct}%`;
+      submitBtn.disabled = done !== questions.length;
+    }
+    form.addEventListener('change', updateProgress);
+    updateProgress();
+
+    // --- Calcular resultados ---
+    function evaluate(){
+      let score = 0;
+      let firstWrongEl = null;
+
+      questions.forEach(({n}) => {
+        const group = form.querySelector(`#q${n}`);
+        group.classList.remove('correct','incorrect');
+        const chosen = form.querySelector(`input[name="q${n}"]:checked`);
+        const fb = document.getElementById(`fb${n}`);
+        if(!chosen){
+          fb.textContent = '';
+          return;
+        }
+        const isRight = chosen.value === correct[n];
+        if(isRight){
+          score++;
+          group.classList.add('correct');
+          fb.textContent = '✅ ¡Correcto!';
+        }else{
+          group.classList.add('incorrect');
+          fb.innerHTML = `❌ Respuesta incorrecta. La opción correcta es <strong>${correct[n]}</strong>.`;
+          if(!firstWrongEl) firstWrongEl = group;
+        }
+      });
+
+      const pct = Math.round((score / questions.length) * 100);
+      const msg = pct === 100
+        ? '¡Excelente! Dominio total del tema 👏'
+        : pct >= 80
+          ? '¡Muy bien! Solo afina algunos detalles ✨'
+          : pct >= 60
+            ? 'Vas por buen camino. Repasa las preguntas marcadas 🔁'
+            : 'Te sugiero revisar la guía y volver a intentarlo 📘';
+
+      summary.classList.add('show');
+      summary.innerHTML = `
+        <p class="score">Puntaje: <strong>${score}/${questions.length}</strong> (${pct}%)</p>
+        <p class="hint">${msg}</p>
+      `;
+
+      if(firstWrongEl){
+        firstWrongEl.scrollIntoView({behavior:'smooth', block:'center'});
+      }else{
+        // Scroll al resumen si todo está bien
+        summary.scrollIntoView({behavior:'smooth', block:'center'});
+      }
+    }
+
+    // --- Reintentar / Reset ---
+    function resetQuiz(){
+      form.reset();
+      document.querySelectorAll('.q').forEach(el => el.classList.remove('correct','incorrect'));
+      document.querySelectorAll('.feedback').forEach(el => el.textContent = '');
+      summary.classList.remove('show');
+      summary.innerHTML = '';
+      updateProgress();
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+
+    submitBtn.addEventListener('click', evaluate);
+    retryBtn.addEventListener('click', resetQuiz);
+
+    // Ayuda: permitir Enter para avanzar si está todo respondido
+    document.addEventListener('keydown', (e) => {
+      if(e.key === 'Enter' && !e.isComposing){
+        const active = document.activeElement;
+        const isRadio = active && active.tagName === 'INPUT' && active.type === 'radio';
+        if(isRadio){
+          e.preventDefault();
+          if(!submitBtn.disabled) evaluate();
+        }
+      }
+    });
+  </script>
+</body>
+</html>
